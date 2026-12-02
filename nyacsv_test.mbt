@@ -308,7 +308,7 @@ test "@NyaCSV.CSV::parse_string/custom_delimiter" {
 ///|
 /// Test for empty bytes input.
 test "@nyacsv.CSV::parse_bytes/empty_bytes" {
-  let data = Bytes::new(0) // Create an empty byte sequence.
+  let data = b"" // Create an empty byte sequence.
   let csv = @NyaCSV.CSV::parse_bytes(data) // Call the `parse_bytes` function with empty data.
   // Check if the parsed CSV has no headers and no data rows.
   assert_true(csv.header() == [])

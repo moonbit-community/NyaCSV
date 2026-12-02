@@ -12,6 +12,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     name: Setup MoonBit
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,15 +34,14 @@ jobs:
       - name: Run tests with coverage
         run: |
           moon test --enable-coverage
-          
-      - name: Generate and upload coverage report
-        run: |
-          moon coverage report \
-            -f coveralls \
-            -o codecov_report.json \
-            --service-name github \
-            --service-job-id "$GITHUB_RUN_ID" \
-            --service-pull-request "${{ github.event.pull_request.number }}" \
-            --send-to codecov
-        env:
-          CODECOV_TOKEN: c27014d8-2b06-48f4-8cee-bfc7c988ce12
+
+      - name: Generate coverage report
+        run: moon coverage report -f cobertura -o coverage.xml
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: coverage.xml
+          disable_search: true
+          fail_ci_if_error: true
